@@ -18,6 +18,7 @@ import { useSupportMetadata, useSupportRequests } from "@/hooks/useSupport";
 
 import type { SupportRequestParams } from "@/lib/api/support";
 
+
 // Type of requests API response
 interface SupportApiResponse {
   items: SupportRequest[];
