@@ -1,17 +1,6 @@
+import { FiCalendar, FiUser, FiEye, FiMoreVertical } from "react-icons/fi";
 
-import {
-  FiCalendar,
-  FiUser,
-  FiEye,
-  FiMoreVertical,
-} from "react-icons/fi";
-
-import {
-  FaPlane,
-  FaHotel,
-  FaTrain,
-  FaBuilding,
-} from "react-icons/fa";
+import { FaPlane, FaHotel, FaTrain, FaBuilding } from "react-icons/fa";
 
 import type { SupportRequest } from "./types";
 
@@ -20,7 +9,6 @@ interface RequestRowProps {
   onView: (id: string) => void;
 }
 
-// Category Icons
 const categoryIcons = {
   flight: FaPlane,
   hotel: FaHotel,
@@ -28,14 +16,12 @@ const categoryIcons = {
   other: FaBuilding,
 };
 
-// Priority Styles
 const priorityStyles = {
   high: "bg-red-50 text-red-600",
   medium: "bg-amber-50 text-amber-600",
   low: "bg-green-50 text-green-600",
 };
 
-// Status Styles
 const statusStyles = {
   open: "bg-blue-100 text-blue-700",
   in_process: "bg-green-100 text-green-700",
@@ -43,25 +29,20 @@ const statusStyles = {
   closed: "bg-slate-100 text-slate-700",
 };
 
-// Status Labels
 const statusLabels = {
   open: "Open",
   in_process: "In Process",
   need_reply: "Need Reply",
-  closed: "Close",
+  closed: "Closed",
 };
 
-// Priority Labels
 const priorityLabels = {
   high: "High",
   medium: "Medium",
   low: "Low",
 };
 
-export default function RequestRow({
-  request,
-  onView,
-}: RequestRowProps) {
+export default function RequestRow({ request, onView }: RequestRowProps) {
   const CategoryIcon = categoryIcons[request.category];
 
   return (
@@ -102,10 +83,7 @@ export default function RequestRow({
 
       {/* Category and Subject */}
       <div className="flex items-center gap-3">
-        <CategoryIcon
-          size={18}
-          className="shrink-0 text-blue-700"
-        />
+        <CategoryIcon size={18} className="shrink-0 text-blue-700" />
 
         <div className="min-w-0">
           <p className="truncate font-semibold text-slate-800">
@@ -145,11 +123,17 @@ export default function RequestRow({
 
       {/* Requester */}
       <div className="flex items-center gap-2 text-xs text-slate-700">
-        <FiUser size={15} />
+        <FiUser size={15} className="shrink-0" />
 
-        <span className="truncate">
-          {request.requester}
-        </span>
+        <div className="flex min-w-0 flex-col">
+          <span className="truncate font-medium">
+            {request.requester?.displayName ?? "Unknown"}
+          </span>
+
+          <span className="truncate text-[10px] text-slate-400">
+            {request.requester?.agencyName ?? ""}
+          </span>
+        </div>
       </div>
 
       {/* Status */}

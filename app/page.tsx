@@ -9,7 +9,7 @@ import RequestsSection from "@/components/requests/RequestsSection";
 import {
   initialFilters,
   type SupportFiltersState,
-  type RequestType,
+  type SupportMetadata,
 } from "@/components/filters/types";
 
 import type { RequestTab, SupportRequest } from "@/components/requests/types";
@@ -18,8 +18,6 @@ import { useSupportMetadata, useSupportRequests } from "@/hooks/useSupport";
 
 import type { SupportRequestParams } from "@/lib/api/support";
 
-
-// Type of requests API response
 interface SupportApiResponse {
   items: SupportRequest[];
   pagination: {
@@ -37,15 +35,10 @@ interface SupportApiResponse {
   };
 }
 
-// Type of metadata API response
-interface SupportMetadata {
-  requestTypes: RequestType[];
-}
+type Category = "flight" | "hotel" | "rail" | "other";
 
 export default function Home() {
-  const [activeCategory, setActiveCategory] = useState<
-    "flight" | "hotel" | "rail" | "other"
-  >("flight");
+  const [activeCategory, setActiveCategory] = useState<Category>("flight");
 
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -64,10 +57,18 @@ export default function Home() {
 
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
 
-  // Metadata API
+  // Fetch metadata.
   const { data: metadata, isLoading: metadataLoading } = useSupportMetadata();
 
-  // Request API parameters
+  const metadataResponse = metadata as SupportMetadata | undefined;
+
+  // Get request types for the selected category only.
+  const requestTypes =
+    metadataResponse?.categories.find(
+      (category) => category.value === activeCategory,
+    )?.types ?? [];
+
+  // Build API request parameters.
   const requestParams: SupportRequestParams = {
     category: activeCategory,
 
@@ -81,15 +82,17 @@ export default function Home() {
 
     ...(appliedFilters.type ? { type: appliedFilters.type } : {}),
 
-    ...(appliedFilters.reference
-      ? { reference: appliedFilters.reference }
+    // Both search inputs use the API's reference parameter.
+    // The header search takes priority when it has a value.
+    ...(searchTerm.trim() || appliedFilters.reference.trim()
+      ? {
+          reference: searchTerm.trim() || appliedFilters.reference.trim(),
+        }
       : {}),
 
     ...(appliedFilters.fromDate ? { fromDate: appliedFilters.fromDate } : {}),
 
     ...(appliedFilters.toDate ? { toDate: appliedFilters.toDate } : {}),
-
-    ...(searchTerm.trim() ? { reference: searchTerm.trim() } : {}),
 
     page,
     pageSize,
@@ -97,11 +100,10 @@ export default function Home() {
     sortDirection,
   };
 
-  // Requests API
+  // Fetch support requests.
   const { data, isLoading, isFetching, isError, error, refetch } =
     useSupportRequests(requestParams);
 
-  // Extract API data
   const response = data as SupportApiResponse | undefined;
 
   const requests = response?.items ?? [];
@@ -121,56 +123,75 @@ export default function Home() {
     closed: 0,
   };
 
-  // Metadata options
-  const metadataResponse = metadata as SupportMetadata | undefined;
-
-  const requestTypes = metadataResponse?.requestTypes ?? [];
-
-  // Apply filters
+  // Apply filters.
   const handleSearch = () => {
     setPage(1);
     setAppliedFilters({ ...filters });
   };
 
-  // Change tab
+  // Reset filters and apply the reset immediately.
+  const handleReset = () => {
+    setFilters({ ...initialFilters });
+    setAppliedFilters({ ...initialFilters });
+    setPage(1);
+  };
+
+  // Change category.
+  const handleCategoryChange = (category: Category) => {
+    setActiveCategory(category);
+
+    // A type from the previous category may not be valid.
+    setFilters((previous) => ({
+      ...previous,
+      type: "",
+    }));
+
+    setAppliedFilters((previous) => ({
+      ...previous,
+      type: "",
+    }));
+
+    setPage(1);
+  };
+
+  // Change tab.
   const handleTabChange = (tab: RequestTab) => {
     setActiveTab(tab);
     setPage(1);
   };
 
-  // Change page
+  // Change page.
   const handlePageChange = (newPage: number) => {
     setPage(newPage);
   };
 
-  // Change page size
+  // Change page size.
   const handlePageSizeChange = (size: number) => {
     setPageSize(size);
     setPage(1);
   };
 
-  // Change sorting
+  // Change sorting.
   const handleSortChange = (value: string) => {
     const [field, direction] = value.split(":");
 
+    setSortBy(field as SupportRequestParams["sortBy"]);
+
     if (direction === "asc" || direction === "desc") {
-      setSortBy(field as SupportRequestParams["sortBy"]);
       setSortDirection(direction);
     } else {
-      setSortBy(field as SupportRequestParams["sortBy"]);
-
       setSortDirection((previous) => (previous === "asc" ? "desc" : "asc"));
     }
 
     setPage(1);
   };
 
-  // View request
+  // View request.
   const handleViewRequest = (id: string) => {
     console.log("View request:", id);
   };
 
-  // New request
+  // New request.
   const handleNewRequest = () => {
     console.log("New Request");
   };
@@ -179,12 +200,12 @@ export default function Home() {
     <main className="min-h-screen bg-[#F5F7FC]">
       <SupportHeader
         activeCategory={activeCategory}
-        onCategoryChange={(category) => {
-          setActiveCategory(category);
+        onCategoryChange={handleCategoryChange}
+        searchTerm={searchTerm}
+        onSearchChange={(value) => {
+          setSearchTerm(value);
           setPage(1);
         }}
-        searchTerm={searchTerm}
-        onSearchChange={setSearchTerm}
         onNewRequest={handleNewRequest}
       />
 
@@ -193,6 +214,7 @@ export default function Home() {
           filters={filters}
           onFiltersChange={setFilters}
           onSearch={handleSearch}
+          onReset={handleReset}
           requestTypes={requestTypes}
         />
 
@@ -207,6 +229,7 @@ export default function Home() {
             </p>
 
             <button
+              type="button"
               onClick={() => refetch()}
               className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-white"
             >

@@ -1,13 +1,6 @@
+export type RequestStatus = "open" | "in_process" | "need_reply" | "closed";
 
-export type RequestStatus =
-  | "open"
-  | "in_process"
-  | "need_reply"
-  | "closed";
-
-export type RequestTab =
-  | "unread"
-  | RequestStatus;
+export type RequestTab = "unread" | RequestStatus;
 
 export interface SupportRequest {
   id: string;
@@ -19,7 +12,13 @@ export interface SupportRequest {
   date: string;
   time: string;
   priority: "low" | "medium" | "high";
-  requester: string;
+
+  requester: {
+    id: string;
+    displayName: string;
+    agencyName: string;
+  };
+
   status: RequestStatus;
 }
 

@@ -8,12 +8,13 @@ import ReferenceFilter from "./Reference";
 import FilterSelect from "./FilterSelect";
 import FilterActions from "./FilterActions";
 
-import { initialFilters, type SupportFiltersProps } from "./types";
+import type { SupportFiltersProps } from "./types";
 
 export default function SupportFilters({
   filters,
   onFiltersChange,
   onSearch,
+  onReset,
   requestTypes = [],
 }: SupportFiltersProps) {
   const [isOpen, setIsOpen] = useState(true);
@@ -25,10 +26,6 @@ export default function SupportFilters({
     });
   };
 
-  const handleReset = () => {
-    onFiltersChange({ ...initialFilters });
-  };
-
   return (
     <section className="w-full overflow-hidden rounded-xl border border-[#DCE5F5] bg-white shadow-sm">
       <FilterHeader
@@ -38,7 +35,6 @@ export default function SupportFilters({
 
       {isOpen && (
         <div className="space-y-3 p-4">
-          {/* First Row */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <DateRangeFilter
               fromDate={filters.fromDate}
@@ -74,7 +70,7 @@ export default function SupportFilters({
               onChange={(value) => updateFilter("type", value)}
             />
 
-            <FilterActions onSearch={onSearch} onReset={handleReset} />
+            <FilterActions onSearch={onSearch} onReset={onReset} />
           </div>
         </div>
       )}

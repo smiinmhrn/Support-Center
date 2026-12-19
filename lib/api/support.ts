@@ -28,11 +28,39 @@ async function apiFetch<T>(
     },
   });
 
-  if (!response.ok) {
-    throw new Error(`API Error: ${response.status} ${response.statusText}`);
+  const responseText = await response.text();
+
+  let responseData: unknown;
+
+  try {
+    responseData = responseText ? JSON.parse(responseText) : null;
+  } catch {
+    responseData = responseText;
   }
 
-  return response.json();
+  if (!response.ok) {
+    console.error("API Error:", {
+      status: response.status,
+      statusText: response.statusText,
+      endpoint,
+      response: responseData,
+    });
+
+    const errorMessage =
+      typeof responseData === "object" &&
+      responseData !== null &&
+      "message" in responseData
+        ? String(responseData.message)
+        : typeof responseData === "string"
+          ? responseData
+          : response.statusText;
+
+    throw new Error(
+      `API Error: ${response.status} ${response.statusText} - ${errorMessage}`,
+    );
+  }
+
+  return responseData as T;
 }
 
 export function getSupportMetadata() {
@@ -49,6 +77,8 @@ export function getSupportRequests(params: SupportRequestParams) {
   });
 
   const queryString = searchParams.toString();
+
+  console.log("Support Requests URL:", queryString);
 
   return apiFetch<unknown>(
     `/api/mock/support/requests${queryString ? `?${queryString}` : ""}`,
