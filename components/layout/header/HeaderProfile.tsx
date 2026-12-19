@@ -20,7 +20,7 @@ export default function HeaderProfile() {
           AN
         </div>
 
-        <div className="hidden text-left sm:block">
+        <div className="hidden text-left min-[943px]:block">
           <p className="text-sm font-bold text-[#10163D]">Ali Navid</p>
 
           <p className="text-sm text-slate-600">Operations</p>

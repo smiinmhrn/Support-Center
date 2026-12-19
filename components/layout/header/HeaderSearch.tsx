@@ -10,7 +10,7 @@ export default function HeaderSearch({
   onSearchChange,
 }: HeaderSearchProps) {
   return (
-    <div className="hidden max-w-100 flex-1 items-center gap-3 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 shadow-sm transition focus-within:border-blue-500 md:flex">
+    <div className="hidden min-[946px]:flex max-w-100 flex-1 items-center gap-3 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 shadow-sm transition focus-within:border-blue-500">
       <FiSearch size={20} className="shrink-0 text-slate-700" />
 
       <input
