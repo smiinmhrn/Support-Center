@@ -1,18 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import SupportHeader from "@/components/layout/header/SupportHeader";
-import SupportFilters, {
-  type SupportFiltersState,
-} from "@/components/filters/Filters";
 
-const initialFilters: SupportFiltersState = {
-  fromDate: "",
-  toDate: "",
-  reference: "",
-  priority: "",
-  type: "",
-};
+import SupportHeader from "@/components/layout/header/SupportHeader";
+import SupportFilters from "@/components/filters/SupportFilters";
+
+import type { SupportFiltersState } from "@/components/filters/types";
+
+import { initialFilters } from "@/components/filters/types";
 
 export default function Home() {
   const [activeCategory, setActiveCategory] = useState<
