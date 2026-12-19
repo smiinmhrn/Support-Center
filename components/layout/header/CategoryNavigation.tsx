@@ -14,8 +14,8 @@ export default function CategoryNavigation({
   onNewRequest,
 }: CategoryNavigationProps) {
   return (
-    <div className="flex items-center gap-2.5 px-5 py-4">
-      <div className="grid flex-1 grid-cols-2 gap-2.5 sm:grid-cols-4">
+    <div className="flex flex-col gap-2.5 px-5 py-4 sm:flex-row sm:items-center">
+      <div className="grid w-full flex-1 grid-cols-2 gap-2.5 sm:grid-cols-4">
         {categories.map((category) => {
           const Icon = category.icon;
           const isActive = activeCategory === category.id;
@@ -45,10 +45,10 @@ export default function CategoryNavigation({
       <button
         type="button"
         onClick={onNewRequest}
-        className="flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 font-bold text-white shadow-md shadow-blue-200 transition hover:bg-blue-700"
+        className="flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 font-bold text-white shadow-md shadow-blue-200 transition hover:bg-blue-700 sm:w-auto"
       >
         <FiPlus size={23} />
-        <span className="hidden sm:inline">New Request</span>
+        <span>New Request</span>
       </button>
     </div>
   );
