@@ -15,7 +15,6 @@ export default function CategoryNavigation({
 }: CategoryNavigationProps) {
   return (
     <div className="flex items-center gap-2.5 px-5 py-4">
-      {/* Categories */}
       <div className="grid flex-1 grid-cols-2 gap-2.5 sm:grid-cols-4">
         {categories.map((category) => {
           const Icon = category.icon;
@@ -43,7 +42,6 @@ export default function CategoryNavigation({
         })}
       </div>
 
-      {/* New Request */}
       <button
         type="button"
         onClick={onNewRequest}
